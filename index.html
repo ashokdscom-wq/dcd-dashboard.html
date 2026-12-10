@@ -464,6 +464,7 @@
     const SHEET_TAB_NAME = "Devi Coffee Day Menu";
     const DB_KEY = "dcd_proper_dashboard_v3";
     const MEDIA_KEY = "dcd_header_media_v3";
+    const PIZZA_SIZES_KEY = "dcd_pizza_sizes_v1";
 
     async function syncToSheet(payload) {
       if (!SCRIPT_URL) return;
@@ -504,7 +505,6 @@
       { id: 'extra', icon: '➕', name: 'Extra', cls: 'cat-btn-extra' }
     ];
 
-    // Matched with Devi Coffee Day Menu Google Sheet IDs (Col A: ID, Col B: Category, Col C: Name, Col D: Price, Col E: Status, Col F: Photo)
     const DEFAULT_MENU = [
       { id: 1, cat: 'hot-coffee', name: 'Espresso', price: 79, desc: 'Creamy, brewed hot under pressure.', img: '', isAvailable: true },
       { id: 2, cat: 'hot-coffee', name: 'Affogato', price: 149, desc: 'Espresso poured over vanilla ice cream.', img: '', isAvailable: true },
@@ -705,8 +705,34 @@
 
     let menuItems = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(JSON.stringify(DEFAULT_MENU));
     let headerMedia = JSON.parse(localStorage.getItem(MEDIA_KEY)) || { ...DEFAULT_MEDIA };
+    let pizzaSizesMap = JSON.parse(localStorage.getItem(PIZZA_SIZES_KEY)) || {};
     let activeCat = 'hot-coffee';
     let editingItemId = null;
+
+    function syncPizzaMapFromItems() {
+      menuItems.forEach(it => {
+        if (it.isPizza && Array.isArray(it.sizes)) {
+          pizzaSizesMap[it.id] = it.sizes.map(s => ({
+            name: s.name,
+            price: s.price,
+            enabled: s.enabled !== false
+          }));
+        }
+      });
+      localStorage.setItem(PIZZA_SIZES_KEY, JSON.stringify(pizzaSizesMap));
+    }
+
+    function applySavedPizzaMapToItems() {
+      menuItems.forEach(it => {
+        if (it.isPizza && Array.isArray(it.sizes) && pizzaSizesMap[it.id]) {
+          it.sizes = it.sizes.map(s => {
+            const saved = pizzaSizesMap[it.id].find(x => x.name === s.name);
+            return saved ? { ...s, price: saved.price || s.price, enabled: saved.enabled !== false } : s;
+          });
+          it.isAvailable = it.sizes.some(s => s.enabled !== false);
+        }
+      });
+    }
 
     function notify(txt) {
       const el = document.getElementById('toastMsg');
@@ -717,6 +743,7 @@
     }
 
     function saveState() {
+      syncPizzaMapFromItems();
       localStorage.setItem(DB_KEY, JSON.stringify(menuItems));
       localStorage.setItem(MEDIA_KEY, JSON.stringify(headerMedia));
       applyHeaderMedia();
@@ -783,6 +810,8 @@
           });
         } catch (err) {}
       }
+
+      applySavedPizzaMapToItems();
 
       if (updated) {
         saveState();
@@ -917,6 +946,9 @@
       const it = menuItems.find(x => x.id === id);
       if (!it) return;
       it.isAvailable = val;
+      if (it.isPizza && Array.isArray(it.sizes)) {
+        it.sizes.forEach(s => { s.enabled = val; });
+      }
       saveState();
       renderItems();
       syncToSheet({ action: "setStatus", id: it.id, isAvailable: val, status: val ? "on" : "off" });
@@ -928,6 +960,9 @@
       menuItems.forEach(it => {
         if (it.cat === activeCat) {
           it.isAvailable = val;
+          if (it.isPizza && Array.isArray(it.sizes)) {
+            it.sizes.forEach(s => { s.enabled = val; });
+          }
           catIds.push(it.id);
         }
       });
@@ -950,7 +985,13 @@
 
       saveState();
       renderItems();
-      syncToSheet({ action: "setStatus", id: it.id, isAvailable: anyEnabled, status: anyEnabled ? "on" : "off" });
+      syncToSheet({
+        action: "setPizzaSizes",
+        id: it.id,
+        sizes: it.sizes,
+        isAvailable: anyEnabled,
+        status: anyEnabled ? "on" : "off"
+      });
       notify(`${sizeName} → ${enabled ? 'ચાલુ' : 'બંધ'}`);
     }
 
@@ -1094,6 +1135,8 @@
       if (!confirm('બધા ફેરફારો રીસેટ કરવા છે?')) return;
       menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
       headerMedia = { ...DEFAULT_MEDIA };
+      pizzaSizesMap = {};
+      localStorage.removeItem(PIZZA_SIZES_KEY);
       saveState();
       renderCategories();
       renderItems();
@@ -1109,6 +1152,7 @@
       if (e.target.id === id) closeModal(id);
     }
 
+    applySavedPizzaMapToItems();
     applyHeaderMedia();
     updateStats();
     renderCategories();
