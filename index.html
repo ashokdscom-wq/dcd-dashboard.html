@@ -293,6 +293,7 @@
         </div>
       </div>
       <div class="header-btns">
+        <button class="h-btn h-btn-light" onclick="loadFromSheet(true)">🔄 Sheet Sync</button>
         <button class="h-btn h-btn-gold" onclick="openMediaModal()">🖼️ ઉપરના ફોટા બદલો</button>
         <button class="h-btn h-btn-green" onclick="openItemModal()">+ નવી આઇટમ</button>
         <button class="h-btn h-btn-blue" onclick="openExportModal()">📋 કોડ લો</button>
@@ -376,7 +377,7 @@
         </div>
 
         <div class="f-group">
-          <label>આઇટમ આગળનો ફોટો (Image URL / File name — ખાલી રાખશો તો customer ને નહીં દેખાય)</label>
+          <label>આઇટમ આગળનો ફોટો (Column F — ખાલી રાખશો તો customer ને નહીં દેખાય)</label>
           <input type="text" id="mImg" placeholder="દા.ત. pizza1.jpg અથવા https://...">
         </div>
 
@@ -459,17 +460,19 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyv_3sImVVqtMJ8e8qUuHnwPy0waFcDxB-BhVXf8AQpU1Y1XP9w0PMwqBrOzFBlW5p2/exec";
-    const DB_KEY = "dcd_proper_dashboard_v2";
-    const MEDIA_KEY = "dcd_header_media_v2";
+    const SHEET_ID = "1tmy2M5sRI8pNpvsgv_dwRXyIGitCTDlVUBDpQI2bjaU";
+    const SHEET_TAB_NAME = "Devi Coffee Day Menu";
+    const DB_KEY = "dcd_proper_dashboard_v3";
+    const MEDIA_KEY = "dcd_header_media_v3";
 
     async function syncToSheet(payload) {
-      if (!SCRIPT_URL || SCRIPT_URL.includes("PASTE_YOUR")) return;
+      if (!SCRIPT_URL) return;
       try {
         await fetch(SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ ...payload, sheetName: SHEET_TAB_NAME })
         });
       } catch (err) {
         console.error("Sheet sync error:", err);
@@ -501,6 +504,7 @@
       { id: 'extra', icon: '➕', name: 'Extra', cls: 'cat-btn-extra' }
     ];
 
+    // Matched with Devi Coffee Day Menu Google Sheet IDs (Col A: ID, Col B: Category, Col C: Name, Col D: Price, Col E: Status, Col F: Photo)
     const DEFAULT_MENU = [
       { id: 1, cat: 'hot-coffee', name: 'Espresso', price: 79, desc: 'Creamy, brewed hot under pressure.', img: '', isAvailable: true },
       { id: 2, cat: 'hot-coffee', name: 'Affogato', price: 149, desc: 'Espresso poured over vanilla ice cream.', img: '', isAvailable: true },
@@ -511,10 +515,12 @@
       { id: 7, cat: 'hot-coffee', name: 'Spiced Vanilla', price: 239, desc: 'Coffee, cinnamon powder & sweet vanilla syrup.', img: '', isAvailable: true },
       { id: 8, cat: 'hot-coffee', name: 'Hazelnut Mocha', price: 249, desc: 'Mocha & nutty hazelnut sweetness.', img: '', isAvailable: true },
       { id: 9, cat: 'hot-coffee', name: 'Spanish Latte', price: 249, desc: 'Latte with sweet condensed milk.', badge: 'special', img: '', isAvailable: true },
+
       { id: 10, cat: 'hot-chocolate', name: 'Signature Hot Chocolate', price: 229, desc: 'Classic thick cocoa delight.', badge: 'bestseller', img: '', isAvailable: true },
       { id: 11, cat: 'hot-chocolate', name: 'Hazelnut Hot Chocolate', price: 239, desc: 'Hot chocolate with hazelnut.', img: '', isAvailable: true },
       { id: 12, cat: 'hot-chocolate', name: 'Orange Hot Chocolate', price: 249, desc: 'Hot chocolate with hint of orange.', img: '', isAvailable: true },
       { id: 13, cat: 'hot-chocolate', name: 'Nutella Hot Chocolate', price: 279, desc: 'Blended with alluring Nutella.', img: '', isAvailable: true },
+
       { id: 14, cat: 'cold-coffee', name: 'Classic Cold Coffee', price: 199, desc: 'Thick and creamy chilled coffee.', badge: 'bestseller', img: '', isAvailable: true },
       { id: 15, cat: 'cold-coffee', name: 'Mocha Cold Coffee', price: 209, desc: 'Cold coffee with chocolate syrup.', img: '', isAvailable: true },
       { id: 16, cat: 'cold-coffee', name: 'Oreo Coffee', price: 219, desc: 'Blended with Oreo biscuits.', img: '', isAvailable: true },
@@ -523,14 +529,11 @@
       { id: 19, cat: 'cold-coffee', name: 'Nutella Cold Coffee', price: 249, desc: 'Infused with richness of Nutella.', badge: 'special', img: '', isAvailable: true },
       { id: 20, cat: 'cold-coffee', name: 'Lotus Biscoff Cold Coffee', price: 249, desc: 'Combined with Lotus Biscoff cookies.', badge: 'special', img: '', isAvailable: true },
       { id: 21, cat: 'cold-coffee', name: 'Add On: Espresso (30 ml)', price: 49, desc: 'Extra fresh double shot espresso.', img: '', isAvailable: true },
+
       { id: 22, cat: 'ice-blended', name: 'Oreo Ice-Blended', price: 169, desc: 'Icy coffee blended with Oreo.', img: '', isAvailable: true },
       { id: 23, cat: 'ice-blended', name: 'Caramel Ice-Blended', price: 179, desc: 'Coffee swirled with caramel.', img: '', isAvailable: true },
       { id: 24, cat: 'ice-blended', name: 'Hazelnut Ice-Blended', price: 189, desc: 'Nutty bliss iced coffee.', img: '', isAvailable: true },
-      { id: 250, cat: 'ice-latte', name: 'Honey Ice Latte', price: 199, desc: 'Refreshing iced latte sweetened with honey over ice.', badge: 'special', img: '', isAvailable: true },
-      { id: 251, cat: 'ice-latte', name: 'Hazelnut Ice Latte', price: 199, desc: 'Chilled espresso and milk infused with hazelnut flavor.', badge: 'bestseller', img: '', isAvailable: true },
-      { id: 252, cat: 'ice-latte', name: 'Tiramisu Ice Latte', price: 199, desc: 'Iced coffee blended with classic tiramisu notes.', img: '', isAvailable: true },
-      { id: 253, cat: 'ice-latte', name: 'Vanilla Ice Latte', price: 199, desc: 'Smooth chilled espresso combined with vanilla syrup.', img: '', isAvailable: true },
-      { id: 254, cat: 'ice-latte', name: 'Caramel Ice Latte', price: 199, desc: 'Chilled espresso and milk layered with rich caramel.', badge: 'special', img: '', isAvailable: true },
+
       { id: 25, cat: 'mocktails', name: 'Fresh Lime Soda', price: 149, desc: 'Classic lemon soda.', img: '', isAvailable: true },
       { id: 26, cat: 'mocktails', name: 'Chiaseeds Lemonade', price: 179, desc: 'Lemonade with chia seeds.', img: '', isAvailable: true },
       { id: 27, cat: 'mocktails', name: 'Virgin Mojito', price: 199, desc: 'Lemon & fresh mint mojito.', badge: 'bestseller', img: '', isAvailable: true },
@@ -545,6 +548,7 @@
       { id: 36, cat: 'mocktails', name: 'Kashmir to Kanyakumari', price: 239, desc: 'Green apple, coconut & peach.', img: '', isAvailable: true },
       { id: 37, cat: 'mocktails', name: 'Berry Mist', price: 249, desc: 'Berries and lemon juice with soda.', img: '', isAvailable: true },
       { id: 38, cat: 'mocktails', name: 'Redbull Mojito', price: 259, desc: 'Red Bull with mojito mint.', img: '', isAvailable: true },
+
       { id: 39, cat: 'thick-shakes', name: 'Kitkat Thick Shake', price: 209, desc: 'KitKat blended with choco ice cream.', img: '', isAvailable: true },
       { id: 40, cat: 'thick-shakes', name: 'Snackers Doodles', price: 219, desc: 'Cookies and cream shake.', img: '', isAvailable: true },
       { id: 41, cat: 'thick-shakes', name: 'Strawberry Thick Shake', price: 229, desc: 'Sweet strawberry shake.', img: '', isAvailable: true },
@@ -556,17 +560,20 @@
       { id: 47, cat: 'thick-shakes', name: 'Ferrero Rocher Shake', price: 259, desc: 'Crunchy Ferrero Rocher shake.', badge: 'special', img: '', isAvailable: true },
       { id: 48, cat: 'thick-shakes', name: 'Lotus Biscoff Shake', price: 269, desc: 'Lotus Biscoff cookies shake.', badge: 'bestseller', img: '', isAvailable: true },
       { id: 49, cat: 'thick-shakes', name: 'Choco Dark Indulgence', price: 269, desc: 'Dark chocolate & vanilla shake.', img: '', isAvailable: true },
+
       { id: 50, cat: 'iced-coffee', name: 'Iced Americano', price: 159, desc: 'Espresso over ice.', img: '', isAvailable: true },
       { id: 51, cat: 'iced-coffee', name: 'Espresso Tonic', price: 209, desc: 'Espresso with tonic water.', img: '', isAvailable: true },
       { id: 52, cat: 'iced-coffee', name: 'Cranberry Iced Coffee', price: 219, desc: 'Coffee with cranberry twist.', img: '', isAvailable: true },
       { id: 53, cat: 'iced-coffee', name: 'Espresso Ginger Ale', price: 229, desc: 'Sparkling ginger ale coffee.', img: '', isAvailable: true },
       { id: 54, cat: 'iced-coffee', name: 'Coffee Peach Spritzer', price: 239, desc: 'Coffee infused with peach.', img: '', isAvailable: true },
       { id: 55, cat: 'iced-coffee', name: 'Red Bull Coffee', price: 269, desc: 'Iced coffee with Red Bull.', img: '', isAvailable: true },
+
       { id: 56, cat: 'iced-tea', name: 'Lemon Iced Tea', price: 169, desc: 'Brewed tea with tangy lemon.', img: '', isAvailable: true },
       { id: 57, cat: 'iced-tea', name: 'Peach Iced Tea', price: 179, desc: 'Fruity tea with peach syrup.', img: '', isAvailable: true },
       { id: 58, cat: 'iced-tea', name: 'Strawberry Iced Tea', price: 199, desc: 'Strawberry infused iced tea.', img: '', isAvailable: true },
       { id: 59, cat: 'iced-tea', name: 'Passion Fruit Iced Tea', price: 209, desc: 'Passion fruit blended iced tea.', img: '', isAvailable: true },
       { id: 60, cat: 'iced-tea', name: 'Cranberry Iced Tea', price: 219, desc: 'Cranberry infused iced tea.', img: '', isAvailable: true },
+
       { id: 61, cat: 'appetizers', name: 'Salted Fries', price: 149, desc: 'Crispy salted fries.', img: '', isAvailable: true },
       { id: 62, cat: 'appetizers', name: 'Peri Peri Fries', price: 169, desc: 'Spicy peri peri fries.', img: '', isAvailable: true },
       { id: 63, cat: 'appetizers', name: 'Cheese Corn Balls', price: 189, desc: 'Cheese corn bites.', badge: 'bestseller', img: '', isAvailable: true },
@@ -575,12 +582,14 @@
       { id: 66, cat: 'appetizers', name: 'Potato Cheese Shots', price: 209, desc: 'Potato balls filled with cheese.', img: '', isAvailable: true },
       { id: 67, cat: 'appetizers', name: 'Veggie Fingers', price: 219, desc: 'Crispy vegetable sticks.', img: '', isAvailable: true },
       { id: 68, cat: 'appetizers', name: 'Coin Pizza', price: 249, desc: 'Cheesy pocket pizza bites.', img: '', isAvailable: true },
+
       { id: 69, cat: 'toast', name: 'Butter Toast', price: 89, desc: 'Classic butter toast.', img: '', isAvailable: true },
       { id: 70, cat: 'toast', name: 'Cheese Garlic Toast', price: 99, desc: 'Cheese and garlic toast.', img: '', isAvailable: true },
       { id: 71, cat: 'toast', name: 'Cheese Chilli Garlic Toast', price: 109, desc: 'Zesty chili garlic toast.', img: '', isAvailable: true },
       { id: 72, cat: 'toast', name: 'Cheese Corn Toast', price: 119, desc: 'Cheese and sweet corn toast.', img: '', isAvailable: true },
       { id: 73, cat: 'toast', name: 'Italian Toast', price: 139, desc: 'Italian herb toast.', img: '', isAvailable: true },
       { id: 74, cat: 'toast', name: 'Cheesy Peri Peri Paneer Toast', price: 149, desc: 'Paneer toast with peri peri.', img: '', isAvailable: true },
+
       { id: 75, cat: 'sandwich', name: 'Classic Veg Sandwich', price: 149, desc: 'Fresh crisp vegetable sandwich.', img: '', isAvailable: true },
       { id: 76, cat: 'sandwich', name: 'Cheese Chilli Garlic Sandwich', price: 159, desc: 'Spicy garlic & cheese.', img: '', isAvailable: true },
       { id: 77, cat: 'sandwich', name: 'Pasta Heaven Sandwich', price: 169, desc: 'Pasta filled grilled sandwich.', img: '', isAvailable: true },
@@ -589,53 +598,78 @@
       { id: 80, cat: 'sandwich', name: 'Cheese Chutney Grilled', price: 199, desc: 'Green chutney and cheese.', img: '', isAvailable: true },
       { id: 81, cat: 'sandwich', name: 'Garlic Bonanza Grilled Sandwich', price: 209, desc: 'Garlic flavor explosion.', img: '', isAvailable: true },
       { id: 82, cat: 'sandwich', name: 'Pizzawhich', price: 219, desc: 'Pizza grilled sandwich.', img: '', isAvailable: true },
+
       { id: 83, cat: 'club-sandwich', name: 'American Club Grilled Sandwich', price: 249, desc: 'Triple-decker club sandwich.', img: '', isAvailable: true },
       { id: 84, cat: 'club-sandwich', name: 'Chipotle Blast Club Sandwich', price: 259, desc: 'Chipotle sauce & melted cheese.', img: '', isAvailable: true },
       { id: 85, cat: 'club-sandwich', name: 'Three in One Sandwich', price: 269, desc: 'Potatoes, chutney, jam & cheese.', img: '', isAvailable: true },
       { id: 86, cat: 'club-sandwich', name: 'Mexican Club Sandwich', price: 289, desc: 'Spiced beans & cheese.', img: '', isAvailable: true },
       { id: 87, cat: 'club-sandwich', name: 'Paneer Tikka Masala Club', price: 309, desc: 'Paneer tikka masala sandwich.', img: '', isAvailable: true },
       { id: 88, cat: 'club-sandwich', name: 'Devi Special Sandwich', price: 329, desc: 'Chef special premium sandwich.', badge: 'special', img: '', isAvailable: true },
+
       { id: 89, cat: 'garlic-bread', name: 'Cheese Garlic Bread', price: 179, desc: 'Garlic bread with cheese.', img: '', isAvailable: true },
       { id: 90, cat: 'garlic-bread', name: 'Cheese Corn Bread', price: 189, desc: 'Sweet corn & garlic bread.', img: '', isAvailable: true },
       { id: 91, cat: 'garlic-bread', name: 'Cheese Chilli Garlic Bread', price: 199, desc: 'Fiery chili garlic bread.', img: '', isAvailable: true },
       { id: 92, cat: 'garlic-bread', name: 'Italian Premium Bread', price: 209, desc: 'Veggies & cheese garlic bread.', img: '', isAvailable: true },
       { id: 93, cat: 'garlic-bread', name: 'Exotic Garlic Bread', price: 219, desc: 'Olives, jalapenos & bell pepper.', badge: 'bestseller', img: '', isAvailable: true },
+
       { id: 94, cat: 'pasta', name: 'Arrabiata Pasta (Red Sauce)', price: 269, desc: 'Spicy tomato sauce pasta + Garlic Bread.', img: '', isAvailable: true },
       { id: 95, cat: 'pasta', name: 'Alfredo Pasta (White Sauce)', price: 279, desc: 'Creamy white cheese pasta + Garlic Bread.', badge: 'bestseller', img: '', isAvailable: true },
       { id: 96, cat: 'pasta', name: 'Pesto Pasta (Green Sauce)', price: 289, desc: 'Basil pesto sauce pasta.', img: '', isAvailable: true },
       { id: 97, cat: 'pasta', name: 'Baked Penne Mozzarella Pasta', price: 299, desc: 'Baked pasta with white cheese sauce.', img: '', isAvailable: true },
       { id: 98, cat: 'pasta', name: 'Rosato Pasta (Pink Sauce)', price: 309, desc: 'Pink sauce herb pasta.', img: '', isAvailable: true },
       { id: 99, cat: 'pasta', name: 'Mac-N-Cheese Pasta', price: 329, desc: 'Baked mac and cheddar cheese.', badge: 'special', img: '', isAvailable: true },
+
       { id: 101, cat: 'pizza', name: 'Classic Margherita Pizza', price: 249, desc: 'Signature Sauce, Fresh Basil, Mozzarella cheese.', badge: 'bestseller', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 249, enabled: true }, { name: '11 Inch', price: 349, enabled: true }] },
       { id: 103, cat: 'pizza', name: 'Classic Veg Pizza', price: 279, desc: 'Mozzarella, Corn, Black Olive, Onion, Pepper & Jalapeno.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 279, enabled: true }, { name: '11 Inch', price: 379, enabled: true }] },
       { id: 105, cat: 'pizza', name: 'Quattro Fromaggi Pizza', price: 299, desc: 'Four cheese: Cheddar, Mozzarella, White cheese & cheese jalapeno.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 299, enabled: true }, { name: '11 Inch', price: 409, enabled: true }] },
       { id: 107, cat: 'pizza', name: 'Mexican Classic Pizza', price: 309, desc: 'Mozzarella Cheese with Chilli, Jalapeno, Onion & Tabasco sauce.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 309, enabled: true }, { name: '11 Inch', price: 409, enabled: true }] },
       { id: 109, cat: 'pizza', name: '5 Peppers Pizza', price: 319, desc: 'Mozzarella Cheese with colorful bellpeppers, green chilli, jalapeno.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 319, enabled: true }, { name: '11 Inch', price: 419, enabled: true }] },
       { id: 111, cat: 'pizza', name: 'Spicy Paneer Tikka Pizza', price: 349, desc: 'Tandoori Paneer Tikka, Onion, Tomato, Capsicum with Mozzarella Cheese.', badge: 'special', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 349, enabled: true }, { name: '11 Inch', price: 459, enabled: true }] },
-      { id: 113, cat: 'pizza', name: 'Indian Pizza', price: 269, desc: 'Spice Mix Sprinkle over base of Red onions and green chillies.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 269, enabled: true }, { name: '11 Inch', price: 379, enabled: true }] },
-      { id: 115, cat: 'pizza', name: 'Pesto Pizza', price: 299, desc: 'Pesto sauce with olives, onions, capsicum, and mozzarella cheese.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 299, enabled: true }, { name: '11 Inch', price: 399, enabled: true }] },
-      { id: 117, cat: 'pizza', name: 'Peri Peri Veggies Pizza', price: 319, desc: 'Mozzarella Cheese, fresh veggies with fiery Peri Peri Spice.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 319, enabled: true }, { name: '11 Inch', price: 429, enabled: true }] },
-      { id: 119, cat: 'pizza', name: 'Cheese & Jalapeno Kick Pizza', price: 369, desc: 'Mozzarella, Corn, Black Olive, Onion, Pepper & Jalapeno kick.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 369, enabled: true }, { name: '11 Inch', price: 549, enabled: true }] },
-      { id: 121, cat: 'pizza', name: 'Devi Special Pizza', price: 379, desc: 'Mozzarella cheese, bellpepper, Onion, Olives, Jalapeno, Broccoli & Paneer.', badge: 'special', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 379, enabled: true }, { name: '11 Inch', price: 579, enabled: true }] },
-      { id: 123, cat: 'pizza', name: 'Cheesy 7 Pizza', price: 399, desc: 'Served with 7 different types of rich cheese.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 399, enabled: true }, { name: '11 Inch', price: 619, enabled: true }] },
-      { id: 125, cat: 'pizza', name: 'Add-On: Double Cheese (75 gm)', price: 99, desc: 'Extra loaded cheese topping.', img: '', isAvailable: true },
-      { id: 126, cat: 'pizza', name: 'Add-On: Jain Preparation (Regular Pizza Only)', price: 69, desc: 'Custom Jain prep for regular pizzas (Jain pizzas are already 100% Jain).', img: '', isAvailable: true },
-      { id: 127, cat: 'pizza', name: 'Add-On: Thin Crust Base', price: 69, desc: 'Crispy Thin Crust base.', img: '', isAvailable: true },
-      { id: 128, cat: 'pizza', name: 'Add-On: Pan Crust Base', price: 69, desc: 'Soft and thick Pan Crust base.', img: '', isAvailable: true },
+      { id: 113, cat: 'pizza', name: 'Double Cheese', price: 99, desc: 'Extra loaded cheese topping.', img: '', isAvailable: true },
+      { id: 115, cat: 'pizza', name: 'Jain', price: 69, desc: 'Custom Jain preparation.', img: '', isAvailable: true },
+      { id: 117, cat: 'pizza', name: 'Indian Pizza', price: 269, desc: 'Spice Mix Sprinkle over base of Red onions and green chillies.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 269, enabled: true }, { name: '11 Inch', price: 379, enabled: true }] },
+      { id: 119, cat: 'pizza', name: 'Pesto Pizza', price: 299, desc: 'Pesto sauce with olives, onions, capsicum, and mozzarella cheese.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 299, enabled: true }, { name: '11 Inch', price: 399, enabled: true }] },
+      { id: 121, cat: 'pizza', name: 'Peri Peri Veggies Pizza', price: 319, desc: 'Mozzarella Cheese, fresh veggies with fiery Peri Peri Spice.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 319, enabled: true }, { name: '11 Inch', price: 429, enabled: true }] },
+      { id: 123, cat: 'pizza', name: 'Cheese & Jalapeno Kick Pizza', price: 369, desc: 'Mozzarella, Corn, Black Olive, Onion, Pepper & Jalapeno kick.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 369, enabled: true }, { name: '11 Inch', price: 549, enabled: true }] },
+      { id: 125, cat: 'pizza', name: 'Devi Special Pizza', price: 379, desc: 'Mozzarella cheese, bellpepper, Onion, Olives, Jalapeno, Broccoli & Paneer.', badge: 'special', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 379, enabled: true }, { name: '11 Inch', price: 579, enabled: true }] },
+      { id: 126, cat: 'pizza', name: 'Cheesy 7 Pizza', price: 399, desc: 'Served with 7 different types of rich cheese.', img: '', isAvailable: true, isPizza: true, sizes: [{ name: '8 Inch', price: 399, enabled: true }, { name: '11 Inch', price: 619, enabled: true }] },
+      { id: 127, cat: 'pizza', name: 'Thin Crust', price: 69, desc: 'Crispy Thin Crust base.', img: '', isAvailable: true },
+      { id: 128, cat: 'pizza', name: 'Pan Crust', price: 69, desc: 'Soft and thick Pan Crust base.', img: '', isAvailable: true },
+
       { id: 129, cat: 'maggi', name: 'Masala Maggi', price: 99, desc: 'Classic Maggi with spicy Indian masala.', img: '', isAvailable: true },
       { id: 130, cat: 'maggi', name: 'Butter Maggi', price: 119, desc: 'Enriched with buttery goodness.', img: '', isAvailable: true },
       { id: 131, cat: 'maggi', name: 'Cheese Masala Maggi', price: 139, desc: 'Maggi with mouthwatering melted cheese.', badge: 'bestseller', img: '', isAvailable: true },
       { id: 132, cat: 'maggi', name: 'Vegetable Maggi', price: 149, desc: 'Maggi with medley of fresh vegetables.', img: '', isAvailable: true },
       { id: 133, cat: 'maggi', name: 'Cheese Vegetable Maggi', price: 169, desc: 'Rich cheese with veggies & spices.', img: '', isAvailable: true },
+
       { id: 134, cat: 'nachos', name: 'Cheese Nachos', price: 179, desc: 'Crispy Nachos with tangy salsa & cheese sauce.', img: '', isAvailable: true },
       { id: 135, cat: 'nachos', name: 'Loaded Nachos', price: 209, desc: 'Topped with cheese, olives, jalapenos & dips.', badge: 'special', img: '', isAvailable: true },
+
       { id: 136, cat: 'rice-bowl', name: 'Italian Risotto', price: 229, desc: 'Creamy rice, veggies & white cheese gravy.', img: '', isAvailable: true },
       { id: 137, cat: 'rice-bowl', name: 'Pink Risotto', price: 249, desc: 'Rice & veggies in creamy pink sauce gravy.', img: '', isAvailable: true },
       { id: 138, cat: 'rice-bowl', name: 'Mexican Hot Pot', price: 299, desc: 'Rice, veggies, nachos with cheese sauce gravy.', img: '', isAvailable: true },
       { id: 139, cat: 'rice-bowl', name: 'Paneer Tikka Rice Bowl', price: 329, desc: 'Paneer tikka on rice with rich gravy.', badge: 'bestseller', img: '', isAvailable: true },
+
       { id: 140, cat: 'dessert', name: 'Jamun Shot', price: 199, desc: 'Refreshing Jamun Ice with sweet & lemon twist.', img: '', isAvailable: true },
       { id: 141, cat: 'dessert', name: 'Sizzling Brownie', price: 249, desc: 'Chocolate brownie, vanilla ice cream on sizzler.', badge: 'special', img: '', isAvailable: true },
       { id: 142, cat: 'dessert', name: 'Special Dessert', price: 269, desc: 'Brownie topped with dual ice cream & KitKat.', img: '', isAvailable: true },
+
+      { id: 143, cat: 'extra', name: 'Water Bottle', price: 29, desc: 'Packaged drinking water.', img: '', isAvailable: true },
+      { id: 144, cat: 'extra', name: 'Cheese Dip', price: 39, desc: 'Cheesy dip sauce.', img: '', isAvailable: true },
+      { id: 145, cat: 'extra', name: 'Vanilla Ice Cream', price: 59, desc: 'Single scoop.', img: '', isAvailable: true },
+      { id: 146, cat: 'extra', name: 'Chai', price: 59, desc: 'Hot fresh brewed Indian tea.', img: '', isAvailable: true },
+      { id: 147, cat: 'extra', name: 'Chocolate Ice Cream', price: 79, desc: 'Single scoop.', img: '', isAvailable: true },
+      { id: 148, cat: 'extra', name: 'Cookies And Cream', price: 99, desc: 'Ice cream scoop.', img: '', isAvailable: true },
+      { id: 149, cat: 'extra', name: 'Cranberry Juice', price: 149, desc: 'Chilled cranberry juice.', img: '', isAvailable: true },
+      { id: 150, cat: 'extra', name: 'Orange Juice', price: 149, desc: 'Chilled orange juice.', img: '', isAvailable: true },
+      { id: 151, cat: 'extra', name: 'Red Bull Energy Drink', price: 179, desc: 'Red Bull can.', img: '', isAvailable: true },
+
+      { id: 152, cat: 'ice-latte', name: 'Honey Ice Latte', price: 199, desc: 'Refreshing iced latte sweetened with honey over ice.', badge: 'special', img: '', isAvailable: true },
+      { id: 153, cat: 'ice-latte', name: 'Hazelnut Ice Latte', price: 199, desc: 'Chilled espresso and milk infused with hazelnut flavor.', badge: 'bestseller', img: '', isAvailable: true },
+      { id: 154, cat: 'ice-latte', name: 'Tiramisu Ice Latte', price: 199, desc: 'Iced coffee blended with classic tiramisu notes.', img: '', isAvailable: true },
+      { id: 155, cat: 'ice-latte', name: 'Vanilla Ice Latte', price: 199, desc: 'Smooth chilled espresso combined with vanilla syrup.', img: '', isAvailable: true },
+      { id: 156, cat: 'ice-latte', name: 'Caramel Ice Latte', price: 199, desc: 'Chilled espresso and milk layered with rich caramel.', badge: 'special', img: '', isAvailable: true },
+
       { id: 202, cat: 'jain', isJain: true, name: 'Butter toast (jain)', price: 89, desc: 'Crispy butter toasted bread without root vegetables.', badge: 'jain', img: '', isAvailable: true },
       { id: 203, cat: 'jain', isJain: true, name: 'Cheese corn toast (jain)', price: 119, desc: 'Jain bread topped with premium cheese and tender sweet corn.', badge: 'jain', img: '', isAvailable: true },
       { id: 204, cat: 'jain', isJain: true, name: 'Italian toast (jain)', price: 139, desc: 'Toasted with aromatic Italian herbs, cheese and capsicum.', badge: 'jain', img: '', isAvailable: true },
@@ -657,16 +691,7 @@
       { id: 224, cat: 'jain', isJain: true, isJainMaggi: true, name: 'Cheese Vegetable meggi (Jain)', price: 169, desc: 'Loaded with rich cheese and fresh Jain veggies.', badge: 'jain', img: '', isAvailable: true },
       { id: 225, cat: 'jain', isJain: true, name: 'Cheese nachos (jain)', price: 179, desc: 'Crisp nachos served with fresh Jain tomato salsa & warm cheese sauce.', badge: 'jain', img: '', isAvailable: true },
       { id: 226, cat: 'jain', isJain: true, name: 'Italian Risotto (jain)', price: 229, desc: 'Creamy Italian rice with sweet corn, capsicum & white cheese gravy.', badge: 'jain', img: '', isAvailable: true },
-      { id: 227, cat: 'jain', isJain: true, name: 'Pink Risotto (jain)', price: 249, desc: 'Creamy pink sauce risotto with pure Jain herbs and veggies.', badge: 'jain', img: '', isAvailable: true },
-      { id: 143, cat: 'extra', name: 'Water Bottle', price: 29, desc: 'Packaged drinking water.', img: '', isAvailable: true },
-      { id: 144, cat: 'extra', name: 'Cheese Dip', price: 39, desc: 'Cheesy dip sauce.', img: '', isAvailable: true },
-      { id: 145, cat: 'extra', name: 'Vanilla Ice Cream', price: 59, desc: 'Single scoop.', img: '', isAvailable: true },
-      { id: 146, cat: 'extra', name: 'Chai', price: 59, desc: 'Hot fresh brewed Indian tea.', img: '', isAvailable: true },
-      { id: 147, cat: 'extra', name: 'Chocolate Ice Cream', price: 79, desc: 'Single scoop.', img: '', isAvailable: true },
-      { id: 148, cat: 'extra', name: 'Cookies And Cream', price: 99, desc: 'Ice cream scoop.', img: '', isAvailable: true },
-      { id: 149, cat: 'extra', name: 'Cranberry Juice', price: 149, desc: 'Chilled cranberry juice.', img: '', isAvailable: true },
-      { id: 150, cat: 'extra', name: 'Orange Juice', price: 149, desc: 'Chilled orange juice.', img: '', isAvailable: true },
-      { id: 151, cat: 'extra', name: 'Red Bull Energy Drink', price: 179, desc: 'Red Bull can.', img: '', isAvailable: true }
+      { id: 227, cat: 'jain', isJain: true, name: 'Pink Risotto (jain)', price: 249, desc: 'Creamy pink sauce risotto with pure Jain herbs and veggies.', badge: 'jain', img: '', isAvailable: true }
     ];
 
     const DEFAULT_MEDIA = {
@@ -696,6 +721,76 @@
       localStorage.setItem(MEDIA_KEY, JSON.stringify(headerMedia));
       applyHeaderMedia();
       updateStats();
+    }
+
+    function applyRowFromSheet(rowId, priceVal, statusVal, photoVal) {
+      const item = menuItems.find(m => m.id === Number(rowId));
+      if (!item) return;
+
+      if (priceVal !== undefined && priceVal !== null && !isNaN(Number(priceVal)) && Number(priceVal) > 0) {
+        item.price = Number(priceVal);
+      }
+      if (statusVal !== undefined && statusVal !== null && String(statusVal).trim() !== '') {
+        const st = String(statusVal).toUpperCase().trim();
+        item.isAvailable = (st !== 'OFF' && st !== 'NO' && st !== '0' && st !== 'FALSE' && st !== 'SOLDOUT' && st !== 'SOLD OUT');
+      }
+      if (photoVal !== undefined && photoVal !== null) {
+        item.img = String(photoVal).trim();
+      }
+    }
+
+    async function loadFromSheet(showToast = false) {
+      let updated = false;
+
+      if (SCRIPT_URL) {
+        try {
+          const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (data.items || data.rows || data.data || []);
+          if (Array.isArray(list) && list.length > 0) {
+            list.forEach(r => {
+              const id = r.id ?? r.ID ?? r.Id;
+              const price = r.price ?? r.Price;
+              const status = r.status ?? r.Status ?? r.isAvailable;
+              const photo = r.photo ?? r.Photo ?? r.img ?? r.image;
+              if (id !== undefined) {
+                applyRowFromSheet(id, price, status, photo);
+                updated = true;
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      if (!updated && SHEET_ID) {
+        try {
+          const gvizUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&_=${Date.now()}`;
+          const res = await fetch(gvizUrl, { cache: "no-store" });
+          const text = await res.text();
+          const json = JSON.parse(text.substring(47).slice(0, -2));
+          const rows = json.table.rows;
+
+          rows.forEach(r => {
+            const c = r.c;
+            if (c && c[0] && c[0].v !== null) {
+              const rowId = Number(c[0].v);
+              const priceVal = (c[3] && c[3].v !== null) ? c[3].v : null;
+              const statusVal = (c[4] && c[4].v !== null) ? c[4].v : null;
+              const photoVal = (c[5] && c[5].v !== null) ? c[5].v : undefined;
+              applyRowFromSheet(rowId, priceVal, statusVal, photoVal);
+              updated = true;
+            }
+          });
+        } catch (err) {}
+      }
+
+      if (updated) {
+        saveState();
+        renderItems();
+        if (showToast) notify('Sheet માંથી Live Sync થયું!');
+      } else if (showToast) {
+        notify('Local ડેટા અપડેટ છે');
+      }
     }
 
     function applyHeaderMedia() {
@@ -794,7 +889,7 @@
               <div class="card-info">
                 <div class="card-title-line">
                   <span class="veg-icon"><span></span></span>
-                  <span class="item-title">${it.name}</span>
+                  <span class="item-title">#${it.id} ${it.name}</span>
                   ${statusPill}
                   ${badgeHtml}
                 </div>
@@ -824,7 +919,7 @@
       it.isAvailable = val;
       saveState();
       renderItems();
-      syncToSheet({ action: "setStatus", id: it.id, isAvailable: val });
+      syncToSheet({ action: "setStatus", id: it.id, isAvailable: val, status: val ? "on" : "off" });
       notify(`${it.name} → ${val ? 'ON' : 'OFF'}`);
     }
 
@@ -839,7 +934,7 @@
       saveState();
       renderItems();
       if (catIds.length) {
-        syncToSheet({ action: "setStatus", ids: catIds, isAvailable: val });
+        syncToSheet({ action: "setStatus", ids: catIds, isAvailable: val, status: val ? "on" : "off" });
       }
       notify(`કેટેગરી ${val ? 'ON' : 'OFF'} થઈ`);
     }
@@ -855,7 +950,7 @@
 
       saveState();
       renderItems();
-      syncToSheet({ action: "setStatus", id: it.id, isAvailable: anyEnabled });
+      syncToSheet({ action: "setStatus", id: it.id, isAvailable: anyEnabled, status: anyEnabled ? "on" : "off" });
       notify(`${sizeName} → ${enabled ? 'ચાલુ' : 'બંધ'}`);
     }
 
@@ -942,8 +1037,9 @@
       saveState();
       renderCategories();
       renderItems();
-      syncToSheet({ action: "setStatus", id: obj.id, isAvailable: obj.isAvailable });
+      syncToSheet({ action: "setStatus", id: obj.id, isAvailable: obj.isAvailable, status: obj.isAvailable ? "on" : "off" });
       syncToSheet({ action: "setPhoto", id: obj.id, photo: img });
+      syncToSheet({ action: "setPrice", id: obj.id, price: price });
       closeModal('itemModal');
       notify('આઇટમ સેવ થઈ ગઈ!');
     }
@@ -1001,6 +1097,7 @@
       saveState();
       renderCategories();
       renderItems();
+      loadFromSheet(true);
       notify('ડિફોલ્ટ રીસેટ થયું');
     }
 
@@ -1016,6 +1113,8 @@
     updateStats();
     renderCategories();
     renderItems();
+    loadFromSheet(false);
+    setInterval(() => loadFromSheet(false), 10000);
   </script>
 </body>
 </html>
