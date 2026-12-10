@@ -462,8 +462,9 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyv_3sImVVqtMJ8e8qUuHnwPy0waFcDxB-BhVXf8AQpU1Y1XP9w0PMwqBrOzFBlW5p2/exec";
     const SHEET_ID = "1tmy2M5sRI8pNpvsgv_dwRXyIGitCTDlVUBDpQI2bjaU";
     const SHEET_TAB_NAME = "Devi Coffee Day Menu";
-    const DB_KEY = "dcd_proper_dashboard_v4";
-    const MEDIA_KEY = "dcd_header_media_v4";
+    const DB_KEY = "dcd_proper_dashboard_v3";
+    const MEDIA_KEY = "dcd_header_media_v3";
+    const PIZZA_SIZES_KEY = "dcd_pizza_sizes_v1";
 
     async function syncToSheet(payload) {
       if (!SCRIPT_URL) return;
@@ -704,8 +705,34 @@
 
     let menuItems = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(JSON.stringify(DEFAULT_MENU));
     let headerMedia = JSON.parse(localStorage.getItem(MEDIA_KEY)) || { ...DEFAULT_MEDIA };
+    let pizzaSizesMap = JSON.parse(localStorage.getItem(PIZZA_SIZES_KEY)) || {};
     let activeCat = 'hot-coffee';
     let editingItemId = null;
+
+    function syncPizzaMapFromItems() {
+      menuItems.forEach(it => {
+        if (it.isPizza && Array.isArray(it.sizes)) {
+          pizzaSizesMap[it.id] = it.sizes.map(s => ({
+            name: s.name,
+            price: s.price,
+            enabled: s.enabled !== false
+          }));
+        }
+      });
+      localStorage.setItem(PIZZA_SIZES_KEY, JSON.stringify(pizzaSizesMap));
+    }
+
+    function applySavedPizzaMapToItems() {
+      menuItems.forEach(it => {
+        if (it.isPizza && Array.isArray(it.sizes) && pizzaSizesMap[it.id]) {
+          it.sizes = it.sizes.map(s => {
+            const saved = pizzaSizesMap[it.id].find(x => x.name === s.name);
+            return saved ? { ...s, price: saved.price || s.price, enabled: saved.enabled !== false } : s;
+          });
+          it.isAvailable = it.sizes.some(s => s.enabled !== false);
+        }
+      });
+    }
 
     function notify(txt) {
       const el = document.getElementById('toastMsg');
@@ -716,37 +743,11 @@
     }
 
     function saveState() {
+      syncPizzaMapFromItems();
       localStorage.setItem(DB_KEY, JSON.stringify(menuItems));
       localStorage.setItem(MEDIA_KEY, JSON.stringify(headerMedia));
       applyHeaderMedia();
       updateStats();
-    }
-
-    function applyStatusStringToItem(item, statusStr) {
-      const st = String(statusStr || "on").toLowerCase().trim();
-      if (item.isPizza && Array.isArray(item.sizes)) {
-        const s8 = item.sizes.find(x => String(x.name).includes("8"));
-        const s11 = item.sizes.find(x => String(x.name).includes("11"));
-        if (st === "off" || st === "no" || st === "0" || st === "false" || st === "soldout" || st === "sold out") {
-          if (s8) s8.enabled = false;
-          if (s11) s11.enabled = false;
-          item.isAvailable = false;
-        } else if (st === "off-8") {
-          if (s8) s8.enabled = false;
-          if (s11) s11.enabled = true;
-          item.isAvailable = true;
-        } else if (st === "off-11") {
-          if (s8) s8.enabled = true;
-          if (s11) s11.enabled = false;
-          item.isAvailable = true;
-        } else {
-          if (s8) s8.enabled = true;
-          if (s11) s11.enabled = true;
-          item.isAvailable = true;
-        }
-      } else {
-        item.isAvailable = !["off", "no", "0", "false", "soldout", "sold out"].includes(st);
-      }
     }
 
     function applyRowFromSheet(rowId, priceVal, statusVal, photoVal) {
@@ -757,7 +758,8 @@
         item.price = Number(priceVal);
       }
       if (statusVal !== undefined && statusVal !== null && String(statusVal).trim() !== '') {
-        applyStatusStringToItem(item, statusVal);
+        const st = String(statusVal).toUpperCase().trim();
+        item.isAvailable = (st !== 'OFF' && st !== 'NO' && st !== '0' && st !== 'FALSE' && st !== 'SOLDOUT' && st !== 'SOLD OUT');
       }
       if (photoVal !== undefined && photoVal !== null) {
         item.img = String(photoVal).trim();
@@ -808,6 +810,8 @@
           });
         } catch (err) {}
       }
+
+      applySavedPizzaMapToItems();
 
       if (updated) {
         saveState();
@@ -976,18 +980,8 @@
       const target = it.sizes.find(s => s.name === sizeName);
       if (target) target.enabled = enabled;
 
-      const s8 = it.sizes.find(x => String(x.name).includes("8"));
-      const s11 = it.sizes.find(x => String(x.name).includes("11"));
-      const en8 = s8 ? (s8.enabled !== false) : true;
-      const en11 = s11 ? (s11.enabled !== false) : true;
-
-      const anyEnabled = en8 || en11;
+      const anyEnabled = it.sizes.some(s => s.enabled !== false);
       it.isAvailable = anyEnabled;
-
-      let statusText = "on";
-      if (!en8 && !en11) statusText = "off";
-      else if (!en8 && en11) statusText = "off-8";
-      else if (en8 && !en11) statusText = "off-11";
 
       saveState();
       renderItems();
@@ -996,9 +990,9 @@
         id: it.id,
         sizes: it.sizes,
         isAvailable: anyEnabled,
-        status: statusText
+        status: anyEnabled ? "on" : "off"
       });
-      notify(`${it.name} (${sizeName}) → ${enabled ? 'ચાલુ' : 'બંધ'}`);
+      notify(`${sizeName} → ${enabled ? 'ચાલુ' : 'બંધ'}`);
     }
 
     function togglePizzaBox() {
@@ -1141,6 +1135,8 @@
       if (!confirm('બધા ફેરફારો રીસેટ કરવા છે?')) return;
       menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
       headerMedia = { ...DEFAULT_MEDIA };
+      pizzaSizesMap = {};
+      localStorage.removeItem(PIZZA_SIZES_KEY);
       saveState();
       renderCategories();
       renderItems();
@@ -1156,6 +1152,7 @@
       if (e.target.id === id) closeModal(id);
     }
 
+    applySavedPizzaMapToItems();
     applyHeaderMedia();
     updateStats();
     renderCategories();
