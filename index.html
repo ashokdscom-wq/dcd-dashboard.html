@@ -992,7 +992,7 @@
         isAvailable: anyEnabled,
         status: anyEnabled ? "on" : "off"
       });
-      notify(`${sizeName} → ${enabled ? 'ચાલુ' : 'બંધ'}`);
+      notify(`${it.name} (${sizeName}) → ${enabled ? 'ચાલુ' : 'બંધ'}`);
     }
 
     function togglePizzaBox() {
