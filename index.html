@@ -1,1 +1,571 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DEVI COFFEE DAY - Menu Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1f0d05;
+      --accent-gold: #e5b07b;
+      --bg: #f9f6f0;
+      --card-bg: #ffffff;
+      --text-dark: #1a1a1a;
+      --text-muted: #5c5249;
+      --border-color: #e5d5c5;
+      --veg-green: #0d8235;
+      --soldout-red: #dc2626;
+      --save-green: #16a34a;
+      --blue-btn: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text-dark); padding-bottom: 110px; overflow-x: hidden; }
+
+    /* Top Header */
+    .dash-header {
+      background: linear-gradient(135deg, #2e1509 0%, #150803 100%);
+      color: #fff;
+      padding: 14px 14px 16px;
+      border-bottom: 2px solid var(--accent-gold);
+    }
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .brand-info { display: flex; align-items: center; gap: 10px; }
+    .logo-circle {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 2px solid var(--accent-gold); background: #eedcc9;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; transform: scale(2.2); }
+    .brand-info h1 { font-size: 17px; font-weight: 800; color: #fff; }
+    .brand-info span { font-size: 10px; color: var(--accent-gold); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+    .header-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .h-btn {
+      border: none; border-radius: 9px; padding: 7px 11px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .h-btn-gold { background: var(--accent-gold); color: var(--primary); }
+    .h-btn-green { background: var(--save-green); color: #fff; }
+    .h-btn-blue { background: var(--blue-btn); color: #fff; }
+    .h-btn-light { background: #fff; color: var(--primary); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .m-stat {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(229, 176, 123, 0.3);
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .m-stat b { display: block; font-size: 15px; color: var(--accent-gold); }
+    .m-stat small { font-size: 10px; color: #f1ede7; font-weight: 600; }
+
+    .search-row { display: flex; gap: 8px; }
+    .search-row input {
+      flex: 1; padding: 9px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border-color); font-size: 13px;
+      background: #fff; color: var(--text-dark); outline: none;
+    }
+
+    /* Menu-Style 2-Column Layout */
+    .layout-wrapper {
+      display: flex;
+      max-width: 960px;
+      margin: 0 auto;
+      height: calc(100vh - 215px);
+      min-height: 460px;
+    }
+
+    .categories-nav {
+      width: 98px; min-width: 98px;
+      background: #f4ede4;
+      overflow-y: auto;
+      padding: 6px 4px 70px;
+      display: flex; flex-direction: column; gap: 7px;
+      border-right: 1.5px solid var(--border-color);
+      scrollbar-width: none;
+    }
+    .categories-nav::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      width: 100%; border-radius: 12px; padding: 8px 4px;
+      cursor: pointer; text-align: center; transition: all 0.2s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04); border: 1.5px solid transparent;
+    }
+    .cat-btn .cat-icon { font-size: 20px; line-height: 1; }
+    .cat-btn .cat-name { font-size: 11px; font-weight: 800; line-height: 1.15; }
+
+    .cat-btn-hot-coffee    { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .cat-btn-hot-chocolate { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+    .cat-btn-cold-coffee   { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+    .cat-btn-ice-blended   { background: #cffafe; color: #155e75; border-color: #a5f3fc; }
+    .cat-btn-ice-latte     { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .cat-btn-mocktails     { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+    .cat-btn-thick-shakes  { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .cat-btn-iced-coffee   { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .cat-btn-iced-tea      { background: #fef9c3; color: #854d0e; border-color: #fef08a; }
+    .cat-btn-appetizers    { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
+    .cat-btn-toast         { background: #fae8ff; color: #86198f; border-color: #f5d0fe; }
+    .cat-btn-sandwich      { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+    .cat-btn-club-sandwich { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .cat-btn-garlic-bread  { background: #fef08a; color: #713f12; border-color: #fde047; }
+    .cat-btn-pasta         { background: #ffe4e6; color: #881337; border-color: #fda4af; }
+    .cat-btn-pizza         { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+    .cat-btn-maggi         { background: #fef08a; color: #854d0e; border-color: #eab308; }
+    .cat-btn-nachos        { background: #fef9c3; color: #a16207; border-color: #fde047; }
+    .cat-btn-rice-bowl     { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .cat-btn-dessert       { background: #fdf2f8; color: #be185d; border-color: #f472b6; }
+    .cat-btn-jain          { background: #d1fae5; color: #065f46; border-color: #34d399; font-weight: 800; }
+    .cat-btn-extra         { background: #f3f4f6; color: #1f2937; border-color: #d1d5db; }
+
+    .cat-btn.active {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      border-color: var(--accent-gold) !important;
+      transform: scale(0.96);
+    }
+    .cat-btn.active .cat-name { color: #ffffff !important; }
+
+    /* Right Items Area */
+    .items-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 80px;
+    }
+    .cat-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+      padding-bottom: 6px; margin-bottom: 8px;
+      border-bottom: 1.5px solid var(--border-color);
+    }
+    .cat-toolbar h2 { font-size: 15px; font-weight: 800; color: var(--primary); }
+
+    .dash-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+    .dash-card.off-card { background: #fef2f2; border-color: #fecaca; opacity: 0.85; }
+
+    .card-main-row { display: flex; align-items: center; gap: 9px; }
+    .item-photo-box {
+      width: 60px; height: 60px; border-radius: 9px;
+      border: 1.5px solid var(--border-color); background: #f7efe6;
+      overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: var(--text-muted); text-align: center;
+    }
+    .item-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .card-info { flex: 1; min-width: 0; }
+    .card-title-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .veg-icon {
+      width: 13px; height: 13px; border: 1.5px solid var(--veg-green);
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 3px;
+    }
+    .veg-icon span { width: 6px; height: 6px; background: var(--veg-green); border-radius: 50%; }
+    .item-title { font-size: 13.5px; font-weight: 800; color: #111; }
+    .pill {
+      font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+    }
+    .pill-on { background: #dcfce7; color: #15803d; }
+    .pill-off { background: #fee2e2; color: #dc2626; }
+    .pill-badge { background: #fff1d6; color: #8a5300; }
+
+    .item-sub { font-size: 11px; color: var(--text-muted); margin: 2px 0 4px; }
+    .item-price-tag { font-size: 14px; font-weight: 800; color: var(--primary); }
+
+    .card-right-controls {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0;
+    }
+
+    /* Switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 23px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #cbd5e1; transition: .2s; border-radius: 23px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 17px; width: 17px; left: 3px; bottom: 3px;
+      background-color: #fff; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--save-green); }
+    input:checked + .slider:before { transform: translateX(21px); }
+
+    .mini-action-btns { display: flex; gap: 5px; }
+    .act-btn {
+      border: 1px solid var(--border-color); background: #fdfaf6; color: var(--primary);
+      border-radius: 7px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .act-btn.del { background: #fef2f2; color: var(--soldout-red); border-color: #fecaca; }
+
+    /* Pizza 8" & 11" Controls inside Card */
+    .pizza-size-bar {
+      margin-top: 8px; padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      font-size: 11px; font-weight: 700;
+    }
+    .size-toggle-lbl {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+      padding: 4px 8px; border-radius: 8px; cursor: pointer;
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1.5px solid var(--border-color);
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+      padding: 8px 12px; z-index: 90;
+      display: flex; gap: 8px; justify-content: space-between; align-items: center;
+      max-width: 960px; margin: 0 auto;
+    }
+    .bottom-bar .b-btn {
+      flex: 1; border: none; border-radius: 10px; padding: 10px 8px;
+      font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+
+    /* Modals */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 200; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.active { display: flex; }
+    .modal-card {
+      background: #fff; width: 100%; max-width: 480px; border-radius: 16px;
+      padding: 18px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal-card h3 { font-size: 16px; font-weight: 800; color: var(--primary); margin-bottom: 12px; }
+    .f-group { margin-bottom: 10px; }
+    .f-group label { display: block; font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
+    .f-group input, .f-group select, .f-group textarea {
+      width: 100%; padding: 9px 11px; border: 1.5px solid var(--border-color);
+      border-radius: 9px; font-size: 13px; outline: none;
+    }
+    .f-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+    .toast-msg {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: var(--primary); color: var(--accent-gold);
+      border: 1px solid var(--accent-gold); padding: 8px 16px; border-radius: 20px;
+      font-size: 12px; font-weight: 800; z-index: 300; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <!-- Top Header -->
+  <header class="dash-header">
+    <div class="header-top-row">
+      <div class="brand-info">
+        <div class="logo-circle">
+          <img id="hdrLogoPreview" src="logo.jpg" alt="Logo" onerror="this.onerror=null; this.src='logo.png';">
+        </div>
+        <div>
+          <span>Petpooja Style Control</span>
+          <h1>DEVI COFFEE DAY</h1>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="h-btn h-btn-gold" onclick="openMediaModal()">🖼️ ઉપરના ફોટા બદલો</button>
+        <button class="h-btn h-btn-green" onclick="openItemModal()">+ નવી આઇટમ</button>
+        <button class="h-btn h-btn-blue" onclick="openExportModal()">📋 કોડ લો</button>
+      </div>
+    </div>
+
+    <div class="mini-stats">
+      <div class="m-stat"><b id="stTotal">0</b><small>કુલ આઇટમ</small></div>
+      <div class="m-stat"><b id="stOn" style="color:#4ade80;">0</b><small>ચાલુ (ON)</small></div>
+      <div class="m-stat"><b id="stOff" style="color:#f87171;">0</b><small>બંધ (OFF)</small></div>
+      <div class="m-stat"><b id="stPhoto">0</b><small>ફોટા સાથે</small></div>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="🔍 બધી કેટેગરીમાં વાનગી શોધો..." oninput="renderItems()">
+    </div>
+  </header>
+
+  <!-- Menu-Style 2-Column Layout -->
+  <div class="layout-wrapper">
+    <nav class="categories-nav" id="catNav"></nav>
+
+    <main class="items-scroll-area">
+      <div class="cat-toolbar">
+        <h2 id="catHeading">☕ Hot Coffee</h2>
+        <div style="display:flex; gap:5px;">
+          <button class="act-btn" onclick="setCatAll(true)">All ON</button>
+          <button class="act-btn del" onclick="setCatAll(false)">All OFF</button>
+        </div>
+      </div>
+      <div id="itemsContainer"></div>
+    </main>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <footer class="bottom-bar">
+    <button class="b-btn h-btn-green" onclick="openItemModal()">+ આઇટમ ઉમેરો</button>
+    <button class="b-btn h-btn-gold" onclick="openMediaModal()">🖼️ Banner/Logo</button>
+    <button class="b-btn h-btn-blue" onclick="openExportModal()">📋 Export કોડ</button>
+    <button class="b-btn h-btn-light" onclick="resetAllData()">↺ Reset</button>
+  </footer>
+
+  <!-- Add / Edit Item Modal -->
+  <div class="modal-bg" id="itemModal" onclick="closeModalBg(event, 'itemModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 id="itemModalTitle">નવી વાનગી ઉમેરો</h3>
+      <form onsubmit="saveItemForm(event)">
+        <div class="f-row-2">
+          <div class="f-group">
+            <label>કેટેગરી</label>
+            <select id="mCat" onchange="togglePizzaBox()"></select>
+          </div>
+          <div class="f-group">
+            <label>કિંમત (₹)</label>
+            <input type="number" id="mPrice" min="1" required>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label>વાનગીનું નામ</label>
+          <input type="text" id="mName" required>
+        </div>
+
+        <div class="f-row-2">
+          <div class="f-group">
+            <label>Badge</label>
+            <select id="mBadge">
+              <option value="">None</option>
+              <option value="bestseller">Bestseller</option>
+              <option value="special">Special</option>
+              <option value="jain">Jain Special</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Status</label>
+            <select id="mAvail">
+              <option value="true">ચાલુ (ON)</option>
+              <option value="false">બંધ / Sold Out (OFF)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label>આઇટમ આગળનો ફોટો (Image URL / File name — ખાલી રાખશો તો customer ને નહીં દેખાય)</label>
+          <input type="text" id="mImg" placeholder="દા.ત. pizza1.jpg અથવા https://...">
+        </div>
+
+        <div class="f-group" id="mPizzaBox" style="display:none; background:#fff7ed; border:1px solid #fed7aa; padding:10px; border-radius:10px;">
+          <label style="color:#9a3412;">🍕 Pizza Size ON/OFF & Price</label>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label style="margin:0; color:#111;"><input type="checkbox" id="mEn8" checked> <b>8 Inch</b> ચાલુ રાખો</label>
+            <span>₹ <input type="number" id="mPr8" style="width:75px; padding:4px 6px;"></span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <label style="margin:0; color:#111;"><input type="checkbox" id="mEn11" checked> <b>11 Inch</b> ચાલુ રાખો</label>
+            <span>₹ <input type="number" id="mPr11" style="width:75px; padding:4px 6px;"></span>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label>વિગત (Description)</label>
+          <textarea id="mDesc" rows="2"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="act-btn" style="padding:9px 14px;" onclick="closeModal('itemModal')">Cancel</button>
+          <button type="submit" class="h-btn h-btn-green" style="padding:9px 16px;">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header / Logo / Banner Media Modal -->
+  <div class="modal-bg" id="mediaModal" onclick="closeModalBg(event, 'mediaModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3>🖼️ ઉપરના ફોટા (Logo & Banner) બદલો</h3>
+      <form onsubmit="saveMediaForm(event)">
+        <div class="f-group">
+          <label>Logo Image (URL અથવા ફાઇલ નામ)</label>
+          <input type="text" id="medLogo" placeholder="logo.jpg">
+        </div>
+        <div class="f-group">
+          <label>Banner 1 Image</label>
+          <input type="text" id="medB1" placeholder="banner1.jpg">
+        </div>
+        <div class="f-group">
+          <label>Banner 2 Image</label>
+          <input type="text" id="medB2" placeholder="banner2.jpg">
+        </div>
+        <div class="f-group">
+          <label>Banner 3 Image</label>
+          <input type="text" id="medB3" placeholder="banner3.jpg">
+        </div>
+        <div class="f-group">
+          <label>Banner 4 Image</label>
+          <input type="text" id="medB4" placeholder="banner4.jpg">
+        </div>
+        <div class="f-group">
+          <label>Banner 5 Image</label>
+          <input type="text" id="medB5" placeholder="banner5.jpg">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="act-btn" style="padding:9px 14px;" onclick="closeModal('mediaModal')">Cancel</button>
+          <button type="submit" class="h-btn h-btn-green" style="padding:9px 16px;">Update Media</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export Code Modal -->
+  <div class="modal-bg" id="exportModal" onclick="closeModalBg(event, 'exportModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3>📋 Live menuData & Media કોડ</h3>
+      <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
+        આ કોડ કૉપી કરીને તમારા <b>index.html</b> માં <code>let menuData = [...]</code> ની જગ્યાએ પેસ્ટ કરો જેથી customer સ્કેન કરે ત્યારે બધા ફેરફારો લાઇવ દેખાય:
+      </p>
+      <textarea id="exportCodeArea" rows="11" style="width:100%; font-family:monospace; font-size:11px; padding:8px; border-radius:8px; border:1.5px solid var(--border-color);" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="act-btn" style="padding:9px 14px;" onclick="closeModal('exportModal')">Close</button>
+        <button type="button" class="h-btn h-btn-green" style="padding:9px 16px;" onclick="copyExportArea()">Copy કોડ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyv_3sImVVqtMJ8e8qUuHnwPy0waFcDxB-BhVXf8AQpU1Y1XP9w0PMwqBrOzFBlW5p2/exec";
+    const DB_KEY = "dcd_proper_dashboard_v2";
+    const MEDIA_KEY = "dcd_header_media_v2";
+
+    async function syncToSheet(payload) {
+      if (!SCRIPT_URL || SCRIPT_URL.includes("PASTE_YOUR")) return;
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Sheet sync error:", err);
+      }
+    }
+
+    const categoriesList = [
+      { id: 'hot-coffee', icon: '☕', name: 'Hot Coffee', cls: 'cat-btn-hot-coffee' },
+      { id: 'hot-chocolate', icon: '🍫', name: 'Hot Choco', cls: 'cat-btn-hot-chocolate' },
+      { id: 'cold-coffee', icon: '🥤', name: 'Cold Coffee', cls: 'cat-btn-cold-coffee' },
+      { id: 'ice-blended', icon: '🧊', name: 'Ice Blended', cls: 'cat-btn-ice-blended' },
+      { id: 'ice-latte', icon: '🧋', name: 'Ice Latte', cls: 'cat-btn-ice-latte' },
+      { id: 'mocktails', icon: '🍹', name: 'Mocktails', cls: 'cat-btn-mocktails' },
+      { id: 'thick-shakes', icon: '🥤', name: 'Thick Shakes', cls: 'cat-btn-thick-shakes' },
+      { id: 'iced-coffee', icon: '🧊', name: 'Iced Coffee', cls: 'cat-btn-iced-coffee' },
+      { id: 'iced-tea', icon: '🧋', name: 'Iced Tea', cls: 'cat-btn-iced-tea' },
+      { id: 'appetizers', icon: '🍟', name: 'Appetisers', cls: 'cat-btn-appetizers' },
+      { id: 'toast', icon: '🍞', name: 'Toast', cls: 'cat-btn-toast' },
+      { id: 'sandwich', icon: '🥪', name: 'Sandwich', cls: 'cat-btn-sandwich' },
+      { id: 'club-sandwich', icon: '🥪', name: 'Club Sand.', cls: 'cat-btn-club-sandwich' },
+      { id: 'garlic-bread', icon: '🥖', name: 'Garlic Bread', cls: 'cat-btn-garlic-bread' },
+      { id: 'pasta', icon: '🍝', name: 'Pasta', cls: 'cat-btn-pasta' },
+      { id: 'pizza', icon: '🍕', name: 'Pizza', cls: 'cat-btn-pizza' },
+      { id: 'maggi', icon: '🍜', name: 'Maggi', cls: 'cat-btn-maggi' },
+      { id: 'nachos', icon: '🧀', name: 'Nachos', cls: 'cat-btn-nachos' },
+      { id: 'rice-bowl', icon: '🍚', name: 'Rice Bowl', cls: 'cat-btn-rice-bowl' },
+      { id: 'dessert', icon: '🍨', name: 'Dessert', cls: 'cat-btn-dessert' },
+      { id: 'jain', icon: '🌱', name: 'Pure Jain', cls: 'cat-btn-jain' },
+      { id: 'extra', icon: '➕', name: 'Extra', cls: 'cat-btn-extra' }
+    ];
+
+    const DEFAULT_MENU = [
+      { id: 1, cat: 'hot-coffee', name: 'Espresso', price: 79, desc: 'Creamy, brewed hot under pressure.', img: '', isAvailable: true },
+      { id: 2, cat: 'hot-coffee', name: 'Affogato', price: 149, desc: 'Espresso poured over vanilla ice cream.', img: '', isAvailable: true },
+      { id: 3, cat: 'hot-coffee', name: 'Hot Americano', price: 159, desc: 'Brewed coffee with hot water.', img: '', isAvailable: true },
+      { id: 4, cat: 'hot-coffee', name: 'Brew Cappuccino', price: 199, desc: 'Espresso with velvety steamed milk.', badge: 'bestseller', img: '', isAvailable: true },
+      { id: 5, cat: 'hot-coffee', name: 'Honey Cinnamon', price: 219, desc: 'Espresso with honey & cinnamon.', img: '', isAvailable: true },
+      { id: 6, cat: 'hot-coffee', name: 'Make Your Own Latte', price: 229, desc: 'Latte in Vanilla, Hazelnut, Irish, Tiramisu, Caramel.', img: '', isAvailable: true },
+      { id: 7, cat: 'hot-coffee', name: 'Spiced Vanilla', price: 239, desc: 'Coffee, cinnamon powder & sweet vanilla syrup.', img: '', isAvailable: true },
+      { id: 8, cat: 'hot-coffee', name: 'Hazelnut Mocha', price: 249, desc: 'Mocha & nutty hazelnut sweetness.', img: '', isAvailable: true },
+      { id: 9, cat: 'hot-coffee', name: 'Spanish Latte', price: 249, desc: 'Latte with sweet condensed milk.', badge: 'special', img: '', isAvailable: true },
+      { id: 10, cat: 'hot-chocolate', name: 'Signature Hot Chocolate', price: 229, desc: 'Classic thick cocoa delight.', badge: 'bestseller', img: '', isAvailable: true },
+      { id: 11, cat: 'hot-chocolate', name: 'Hazelnut Hot Chocolate', price: 239, desc: 'Hot chocolate with hazelnut.', img: '', isAvailable: true },
+      { id: 12, cat: 'hot-chocolate', name: 'Orange Hot Chocolate', price: 249, desc: 'Hot chocolate with hint of orange.', img: '', isAvailable: true },
+      { id: 13, cat: 'hot-chocolate', name: 'Nutella Hot Chocolate', price: 279, desc: 'Blended with alluring Nutella.', img: '', isAvailable: true },
+      { id: 14, cat: 'cold-coffee', name: 'Classic Cold Coffee', price: 199, desc: 'Thick and creamy chilled coffee.', badge: 'bestseller', img: '', isAvailable: true },
+      { id: 15, cat: 'cold-coffee', name: 'Mocha Cold Coffee', price: 209, desc: 'Cold coffee with chocolate syrup.', img: '', isAvailable: true },
+      { id: 16, cat: 'cold-coffee', name: 'Oreo Coffee', price: 219, desc: 'Blended with Oreo biscuits.', img: '', isAvailable: true },
+      { id: 17, cat: 'cold-coffee', name: 'Make Your Own Coffee', price: 229, desc: 'Vanilla, Hazelnut, Irish, Tiramisu or Caramel.', img: '', isAvailable: true },
+      { id: 18, cat: 'cold-coffee', name: 'Java Chips', price: 229, desc: 'Chilled coffee with crunchy Java chips.', img: '', isAvailable: true },
+      { id: 19, cat: 'cold-coffee', name: 'Nutella Cold Coffee', price: 249, desc: 'Infused with richness of Nutella.', badge: 'special', img: '', isAvailable: true },
+      { id: 20, cat: 'cold-coffee', name: 'Lotus Biscoff Cold Coffee', price: 249, desc: 'Combined with Lotus Biscoff cookies.', badge: 'special', img: '', isAvailable: true },
+      { id: 21, cat: 'cold-coffee', name: 'Add On: Espresso (30 ml)', price: 49, desc: 'Extra fresh double shot espresso.', img: '', isAvailable: true },
+      { id: 22, cat: 'ice-blended', name: 'Oreo Ice-Blended', price: 169, desc: 'Icy coffee blended with Oreo.', img: '', isAvailable: true },
+      { id: 23, cat: 'ice-blended', name: 'Caramel Ice-Blended', price: 179, desc: 'Coffee swirled with caramel.', img: '', isAvailable: true },
+      { id: 24, cat: 'ice-blended', name: 'Hazelnut Ice-Blended', price: 189, desc: 'Nutty bliss iced coffee.', img: '', isAvailable: true },
+      { id: 250, cat: 'ice-latte', name: 'Honey Ice Latte', price: 199, desc: 'Refreshing iced latte sweetened with honey over ice.', badge: 'special', img: '', isAvailable: true },
+      { id: 251, cat: 'ice-latte', name: 'Hazelnut Ice Latte', price: 199, desc: 'Chilled espresso and milk infused with hazelnut flavor.', badge: 'bestseller', img: '', isAvailable: true },
+      { id: 252, cat: 'ice-latte', name: 'Tiramisu Ice Latte', price: 199, desc: 'Iced coffee blended with classic tiramisu notes.', img: '', isAvailable: true },
+      { id: 253, cat: 'ice-latte', name: 'Vanilla Ice Latte', price: 199, desc: 'Smooth chilled espresso combined with vanilla syrup.', img: '', isAvailable: true },
+      { id: 254, cat: 'ice-latte', name: 'Caramel Ice Latte', price: 199, desc: 'Chilled espresso and milk layered with rich caramel.', badge: 'special', img: '', isAvailable: true },
+      { id: 25, cat: 'mocktails', name: 'Fresh Lime Soda', price: 149, desc: 'Classic lemon soda.', img: '', isAvailable: true },
+      { id: 26, cat: 'mocktails', name: 'Chiaseeds Lemonade', price: 179, desc: 'Lemonade with chia seeds.', img: '', isAvailable: true },
+      { id: 27, cat: 'mocktails', name: 'Virgin Mojito', price: 199, desc: 'Lemon & fresh mint mojito.', badge: 'bestseller', img: '', isAvailable: true },
+      { id: 28, cat: 'mocktails', name: 'Watermelon Mojito', price: 209, desc: 'Watermelon twist with Sprite.', img: '', isAvailable: true },
+      { id: 29, cat: 'mocktails', name: 'Orange Basil Mojito', price: 219, desc: 'Fresh basil, orange & lemon.', img: '', isAvailable: true },
+      { id: 30, cat: 'mocktails', name: 'Bloody Marry (Mocktail)', price: 219, desc: 'Cranberry juice, lemon & grenadine.', img: '', isAvailable: true },
+      { id: 31, cat: 'mocktails', name: 'Blue Lagoon', price: 219, desc: 'Blue curacao, lemon & Sprite.', img: '', isAvailable: true },
+      { id: 32, cat: 'mocktails', name: 'Cucumber Mojito', price: 229, desc: 'Mojito with fresh cucumber.', img: '', isAvailable: true },
+      { id: 33, cat: 'mocktails', name: 'Sex on the Beach (Mocktail)', price: 229, desc: 'Peach, cranberry & fizz.', img: '', isAvailable: true },
+      { id: 34, cat: 'mocktails', name: 'Spicy Guava Martini', price: 229, desc: 'Guava with Tabasco & spices.', badge: 'special', img: '', isAvailable: true },
+      { id: 35, cat: 'mocktails', name: 'Spicy Mango', price: 229, desc: 'Spicy mango syrup, soda & Tabasco.', img: '', isAvailable: true },
+      { id: 36, cat: 'mocktails', name: 'Kashmir to Kanyakumari', price: 239, desc: 'Green apple, coconut & peach.', img: '', isAvailable: true },
+      { id: 37, cat: 'mocktails', name: 'Berry Mist', price: 249, desc: 'Berries and lemon juice with soda.', img: '', isAvailable: true },
+      { id: 38, cat: 'mocktails', name: 'Redbull Mojito', price: 259, desc: 'Red Bull with mojito mint.', img: '', isAvailable: true },
+      { id: 39, cat: 'thick-shakes', name: 'Kitkat Thick Shake', price: 209, desc: 'KitKat blended with choco ice cream.', img: '', isAvailable: true },
+      { id: 40, cat: 'thick-shakes', name: 'Snackers Doodles', price: 219, desc: 'Cookies and cream shake.', img: '', isAvailable: true },
+      { id: 41, cat: 'thick-shakes', name: 'Strawberry Thick Shake', price: 229, desc: 'Sweet strawberry shake.', img: '', isAvailable: true },
+      { id: 42, cat: 'thick-shakes', name: 'Peanut Butter Shake', price: 239, desc: 'Rich peanut butter shake.', img: '', isAvailable: true },
+      { id: 43, cat: 'thick-shakes', name: 'Blue Berry Oreo Shake', price: 239, desc: 'Blueberry with Oreo crunch.', img: '', isAvailable: true },
+      { id: 44, cat: 'thick-shakes', name: 'Nutella Brownie Shake', price: 249, desc: 'Fudge brownie & Nutella.', badge: 'special', img: '', isAvailable: true },
+      { id: 45, cat: 'thick-shakes', name: 'Choco Mud Pie', price: 249, desc: 'Rich chocolate mud pie shake.', img: '', isAvailable: true },
+      { id: 46, cat: 'thick-shakes', name: 'Oreo Dipped Chocolate Cookie', price: 249, desc: 'Vanilla shake with Oreo.', img: '', isAvailable: true },
+      { id: 47, cat: 'thick-shakes', name: 'Ferrero Rocher Shake', price: 259, desc: 'Crunchy Ferrero Rocher shake.', badge: 'special', img: '', isAvailable: true },
+      { id: 48, cat: 'thick-shakes', name: 'Lotus Biscoff Shake', price: 269, desc: 'Lotus Biscoff cookies shake.', badge: 'bestseller', img: '', isAvailable: true },
+      { id: 49, cat: 'thick-shakes', name: 'Choco Dark Indulgence', price: 269, desc: 'Dark chocolate & vanilla shake.', img: '', isAvailable: true },
+      { id: 50, cat: 'iced-coffee', name: 'Iced Americano', price: 159, desc: 'Espresso over ice.', img: '', isAvailable: true },
+      { id: 51, cat: 'iced-coffee', name: 'Espresso Tonic', price: 209, desc: 'Espresso with tonic water.', img: '', isAvailable: true },
+      { id: 52, cat: 'iced-coffee', name: 'Cranberry Iced Coffee', price: 219, desc: 'Coffee with cranberry twist.', img: '', isAvailable: true },
+      { id: 53, cat: 'iced-coffee', name: 'Espresso Ginger Ale', price: 229, desc: 'Sparkling ginger ale coffee.', img: '', isAvailable: true },
+      { id: 54, cat: 'iced-coffee', name: 'Coffee Peach Spritzer', price: 239, desc: 'Coffee infused with peach.', img: '', isAvailable: true },
+      { id: 55, cat: 'iced-coffee', name: 'Red Bull Coffee', price: 269, desc: 'Iced coffee with Red Bull.', img: '', isAvailable: true },
+      { id: 56, cat: 'iced-tea', name: 'Lemon Iced Tea', price: 169, desc: 'Brewed tea with tangy lemon.', img: '', isAvailable: true },
+      { id: 57, cat: 'iced-tea', name: 'Peach Iced Tea', price: 179, desc: 'Fruity tea with peach syrup.', img: '', isAvailable: true },
+      { id: 58, cat: 'iced-tea', name: 'Strawberry Iced Tea', price: 199, desc: 'Strawberry infused iced tea.', img: '', isAvailable: true },
+      { id: 59, cat: 'iced-tea', name: 'Passion Fruit Iced Tea', price: 209, desc: 'Passion fruit blended iced tea.', img: '', isAvailable: true },
+      { id: 60, cat: 'iced-tea', name: 'Cranberry Iced Tea', price: 219, desc: 'Cranberry infused iced tea.', img: '', isAvailable: true },
+      { id: 61, cat: 'appetizers', name:
 
