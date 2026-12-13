@@ -466,8 +466,11 @@
     const MEDIA_KEY = "dcd_header_media_v3";
     const PIZZA_SIZES_KEY = "dcd_pizza_sizes_v1";
 
+    let isSavingToSheet = false;
+
     async function syncToSheet(payload) {
       if (!SCRIPT_URL) return;
+      isSavingToSheet = true;
       try {
         await fetch(SCRIPT_URL, {
           method: "POST",
@@ -477,6 +480,8 @@
         });
       } catch (err) {
         console.error("Sheet sync error:", err);
+      } finally {
+        setTimeout(() => { isSavingToSheet = false; }, 2500);
       }
     }
 
@@ -739,7 +744,7 @@
       el.innerText = txt;
       el.style.display = 'block';
       clearTimeout(window._nt);
-      window._nt = setTimeout(() => { el.style.display = 'none'; }, 2000);
+      window._nt = setTimeout(() => { el.style.display = 'none'; }, 2200);
     }
 
     function saveState() {
@@ -750,10 +755,20 @@
       updateStats();
     }
 
-    function applyRowFromSheet(rowId, priceVal, statusVal, photoVal) {
-      const item = menuItems.find(m => m.id === Number(rowId));
+    function applyRowFromSheet(rowId, priceVal, statusVal, photoVal, nameVal, descVal, catVal) {
+      const item = menuItems.find(m => Number(m.id) === Number(rowId));
       if (!item) return;
 
+      if (nameVal !== undefined && nameVal !== null && String(nameVal).trim() !== '') {
+        item.name = String(nameVal).trim();
+      }
+      if (descVal !== undefined && descVal !== null && String(descVal).trim() !== '') {
+        item.desc = String(descVal).trim();
+      }
+      if (catVal !== undefined && catVal !== null && String(catVal).trim() !== '') {
+        const cleanCat = String(catVal).trim().toLowerCase().replace(/\s+/g, '-');
+        if (categoriesList.some(c => c.id === cleanCat)) item.cat = cleanCat;
+      }
       if (priceVal !== undefined && priceVal !== null && !isNaN(Number(priceVal)) && Number(priceVal) > 0) {
         item.price = Number(priceVal);
       }
@@ -767,6 +782,10 @@
     }
 
     async function loadFromSheet(showToast = false) {
+      if (isSavingToSheet || document.getElementById('itemModal').classList.contains('active')) {
+        return;
+      }
+
       let updated = false;
 
       if (SCRIPT_URL) {
@@ -777,11 +796,14 @@
           if (Array.isArray(list) && list.length > 0) {
             list.forEach(r => {
               const id = r.id ?? r.ID ?? r.Id;
+              const name = r.name ?? r.Name ?? r.title ?? r.Title;
+              const desc = r.desc ?? r.Desc ?? r.description ?? r.Description ?? r.details;
+              const cat = r.cat ?? r.Cat ?? r.category ?? r.Category;
               const price = r.price ?? r.Price;
               const status = r.status ?? r.Status ?? r.isAvailable;
               const photo = r.photo ?? r.Photo ?? r.img ?? r.image;
               if (id !== undefined) {
-                applyRowFromSheet(id, price, status, photo);
+                applyRowFromSheet(id, price, status, photo, name, desc, cat);
                 updated = true;
               }
             });
@@ -801,10 +823,12 @@
             const c = r.c;
             if (c && c[0] && c[0].v !== null) {
               const rowId = Number(c[0].v);
+              const nameVal = (c[1] && c[1].v !== null) ? String(c[1].v) : null;
+              const descVal = (c[2] && c[2].v !== null) ? String(c[2].v) : null;
               const priceVal = (c[3] && c[3].v !== null) ? c[3].v : null;
               const statusVal = (c[4] && c[4].v !== null) ? c[4].v : null;
               const photoVal = (c[5] && c[5].v !== null) ? c[5].v : undefined;
-              applyRowFromSheet(rowId, priceVal, statusVal, photoVal);
+              applyRowFromSheet(rowId, priceVal, statusVal, photoVal, nameVal, descVal, null);
               updated = true;
             }
           });
@@ -1037,7 +1061,7 @@
       document.getElementById('itemModal').classList.add('active');
     }
 
-    function saveItemForm(e) {
+    async function saveItemForm(e) {
       e.preventDefault();
       const cat = document.getElementById('mCat').value;
       const name = document.getElementById('mName').value.trim();
@@ -1078,11 +1102,29 @@
       saveState();
       renderCategories();
       renderItems();
+      closeModal('itemModal');
+
+      await syncToSheet({
+        action: "updateItem",
+        id: obj.id,
+        cat: cat,
+        name: name,
+        desc: desc,
+        description: desc,
+        price: price,
+        isAvailable: obj.isAvailable,
+        status: obj.isAvailable ? "on" : "off",
+        photo: img,
+        img: img,
+        sizes: obj.sizes || null
+      });
+      syncToSheet({ action: "setName", id: obj.id, name: name });
+      syncToSheet({ action: "setDesc", id: obj.id, desc: desc, description: desc });
       syncToSheet({ action: "setStatus", id: obj.id, isAvailable: obj.isAvailable, status: obj.isAvailable ? "on" : "off" });
       syncToSheet({ action: "setPhoto", id: obj.id, photo: img });
       syncToSheet({ action: "setPrice", id: obj.id, price: price });
-      closeModal('itemModal');
-      notify('આઇટમ સેવ થઈ ગઈ!');
+
+      notify('આઇટમ અને લખાણ સેવ થઈ ગયું!');
     }
 
     function removeItem(id) {
