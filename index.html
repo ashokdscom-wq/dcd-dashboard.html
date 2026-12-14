@@ -353,7 +353,7 @@
         </div>
 
         <div class="f-group">
-          <label>વાનગીનું નામ</label>
+          <label>વાનગીનું નામ (Sheet Column C માં સેવ થશે)</label>
           <input type="text" id="mName" required>
         </div>
 
@@ -377,7 +377,7 @@
         </div>
 
         <div class="f-group">
-          <label>આઇટમ આગળનો ફોટો (Column F — ખાલી રાખશો તો customer ને નહીં દેખાય)</label>
+          <label>આઇટમ આગળનો ફોટો (Sheet Column G — ખાલી રાખશો તો નહીં દેખાય)</label>
           <input type="text" id="mImg" placeholder="દા.ત. pizza1.jpg અથવા https://...">
         </div>
 
@@ -448,7 +448,7 @@
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>📋 Live menuData & Media કોડ</h3>
       <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
-        આ કોડ કૉપી કરીને તમારા <b>index.html</b> માં <code>let menuData = [...]</code> ની જગ્યાએ પેસ્ટ કરો જેથી customer સ્કેન કરે ત્યારે બધા ફેરફારો લાઇવ દેખાય:
+        આ કોડ કૉપી કરીને તમારા <b>index.html</b> માં <code>let menuData = [...]</code> ની જગ્યાએ પેસ્ટ કરો:
       </p>
       <textarea id="exportCodeArea" rows="11" style="width:100%; font-family:monospace; font-size:11px; padding:8px; border-radius:8px; border:1.5px solid var(--border-color);" readonly></textarea>
       <div class="modal-actions">
@@ -481,7 +481,7 @@
       } catch (err) {
         console.error("Sheet sync error:", err);
       } finally {
-        setTimeout(() => { isSavingToSheet = false; }, 2500);
+        setTimeout(() => { isSavingToSheet = false; }, 3000);
       }
     }
 
@@ -755,29 +755,67 @@
       updateStats();
     }
 
-    function applyRowFromSheet(rowId, priceVal, statusVal, photoVal, nameVal, descVal, catVal) {
-      const item = menuItems.find(m => Number(m.id) === Number(rowId));
-      if (!item) return;
+    function parseSheetBool(val, defVal = true) {
+      if (val === undefined || val === null || String(val).trim() === '') return defVal;
+      const s = String(val).toLowerCase().trim();
+      if (s.includes('off') || s === 'no' || s === '0' || s === 'false' || s.includes('sold')) return false;
+      if (s.includes('on') || s === 'yes' || s === '1' || s === 'true') return true;
+      return defVal;
+    }
 
-      if (nameVal !== undefined && nameVal !== null && String(nameVal).trim() !== '') {
-        item.name = String(nameVal).trim();
+    function applyRowFromSheet(r) {
+      const rowId = Number(r.id ?? r.ID ?? r.Id);
+      if (isNaN(rowId)) return;
+
+      let item = menuItems.find(m => Number(m.id) === rowId);
+      const catRaw = String(r.category ?? r.cat ?? '').trim();
+      const nameRaw = String(r.name ?? r.Name ?? '').trim();
+      const priceRaw = r.price ?? r.Price;
+      const statusRaw = r.status ?? r.Status;
+      const photoRaw = r.photo ?? r.Photo ?? r.img ?? r.image;
+
+      if (!item) {
+        if (!nameRaw) return;
+        const cleanCat = categoriesList.some(c => c.id === catRaw) ? catRaw : 'extra';
+        item = {
+          id: rowId,
+          cat: cleanCat,
+          name: nameRaw,
+          price: Number(priceRaw) || 0,
+          desc: '',
+          img: photoRaw !== undefined ? String(photoRaw).trim() : '',
+          isAvailable: true
+        };
+        if (cleanCat === 'jain') item.isJain = true;
+        menuItems.push(item);
       }
-      if (descVal !== undefined && descVal !== null && String(descVal).trim() !== '') {
-        item.desc = String(descVal).trim();
+
+      if (nameRaw !== '') item.name = nameRaw;
+      if (catRaw !== '' && categoriesList.some(c => c.id === catRaw)) {
+        item.cat = catRaw;
       }
-      if (catVal !== undefined && catVal !== null && String(catVal).trim() !== '') {
-        const cleanCat = String(catVal).trim().toLowerCase().replace(/\s+/g, '-');
-        if (categoriesList.some(c => c.id === cleanCat)) item.cat = cleanCat;
+      if (priceRaw !== undefined && priceRaw !== null && String(priceRaw).trim() !== '') {
+        const pNum = Number(priceRaw);
+        if (!isNaN(pNum) && pNum > 0) item.price = pNum;
       }
-      if (priceVal !== undefined && priceVal !== null && !isNaN(Number(priceVal)) && Number(priceVal) > 0) {
-        item.price = Number(priceVal);
+      if (photoRaw !== undefined && photoRaw !== null) {
+        item.img = String(photoRaw).trim();
       }
-      if (statusVal !== undefined && statusVal !== null && String(statusVal).trim() !== '') {
-        const st = String(statusVal).toUpperCase().trim();
-        item.isAvailable = (st !== 'OFF' && st !== 'NO' && st !== '0' && st !== 'FALSE' && st !== 'SOLDOUT' && st !== 'SOLD OUT');
-      }
-      if (photoVal !== undefined && photoVal !== null) {
-        item.img = String(photoVal).trim();
+
+      if (item.isPizza && Array.isArray(item.sizes)) {
+        const en8 = (r.en8 !== undefined) ? Boolean(r.en8) : parseSheetBool(statusRaw, true);
+        const en11 = (r.en11 !== undefined) ? Boolean(r.en11) : true;
+        const s8 = item.sizes.find(s => s.name.includes('8'));
+        const s11 = item.sizes.find(s => s.name.includes('11'));
+        if (s8) {
+          s8.enabled = en8;
+          if (item.price > 0) s8.price = item.price;
+        }
+        if (s11) s11.enabled = en11;
+        item.isAvailable = en8 || en11;
+        pizzaSizesMap[item.id] = item.sizes.map(s => ({ name: s.name, price: s.price, enabled: s.enabled }));
+      } else if (statusRaw !== undefined && statusRaw !== null && String(statusRaw).trim() !== '') {
+        item.isAvailable = parseSheetBool(statusRaw, true);
       }
     }
 
@@ -795,17 +833,8 @@
           const list = Array.isArray(data) ? data : (data.items || data.rows || data.data || []);
           if (Array.isArray(list) && list.length > 0) {
             list.forEach(r => {
-              const id = r.id ?? r.ID ?? r.Id;
-              const name = r.name ?? r.Name ?? r.title ?? r.Title;
-              const desc = r.desc ?? r.Desc ?? r.description ?? r.Description ?? r.details;
-              const cat = r.cat ?? r.Cat ?? r.category ?? r.Category;
-              const price = r.price ?? r.Price;
-              const status = r.status ?? r.Status ?? r.isAvailable;
-              const photo = r.photo ?? r.Photo ?? r.img ?? r.image;
-              if (id !== undefined) {
-                applyRowFromSheet(id, price, status, photo, name, desc, cat);
-                updated = true;
-              }
+              applyRowFromSheet(r);
+              updated = true;
             });
           }
         } catch (e) {}
@@ -822,20 +851,23 @@
           rows.forEach(r => {
             const c = r.c;
             if (c && c[0] && c[0].v !== null) {
-              const rowId = Number(c[0].v);
-              const nameVal = (c[1] && c[1].v !== null) ? String(c[1].v) : null;
-              const descVal = (c[2] && c[2].v !== null) ? String(c[2].v) : null;
-              const priceVal = (c[3] && c[3].v !== null) ? c[3].v : null;
-              const statusVal = (c[4] && c[4].v !== null) ? c[4].v : null;
-              const photoVal = (c[5] && c[5].v !== null) ? c[5].v : undefined;
-              applyRowFromSheet(rowId, priceVal, statusVal, photoVal, nameVal, descVal, null);
+              const colE = (c[4] && c[4].v !== null) ? String(c[4].v) : 'on';
+              const colF = (c[5] && c[5].v !== null) ? String(c[5].v) : '';
+              applyRowFromSheet({
+                id: Number(c[0].v),
+                category: (c[1] && c[1].v !== null) ? String(c[1].v) : '',
+                name: (c[2] && c[2].v !== null) ? String(c[2].v) : '',
+                price: (c[3] && c[3].v !== null) ? c[3].v : null,
+                status: colE,
+                en8: parseSheetBool(colE, true),
+                en11: colF !== '' ? parseSheetBool(colF, true) : true,
+                photo: (c[6] && c[6].v !== null) ? String(c[6].v) : ''
+              });
               updated = true;
             }
           });
         } catch (err) {}
       }
-
-      applySavedPizzaMapToItems();
 
       if (updated) {
         saveState();
@@ -1109,22 +1141,14 @@
         id: obj.id,
         cat: cat,
         name: name,
-        desc: desc,
-        description: desc,
         price: price,
         isAvailable: obj.isAvailable,
         status: obj.isAvailable ? "on" : "off",
         photo: img,
-        img: img,
         sizes: obj.sizes || null
       });
-      syncToSheet({ action: "setName", id: obj.id, name: name });
-      syncToSheet({ action: "setDesc", id: obj.id, desc: desc, description: desc });
-      syncToSheet({ action: "setStatus", id: obj.id, isAvailable: obj.isAvailable, status: obj.isAvailable ? "on" : "off" });
-      syncToSheet({ action: "setPhoto", id: obj.id, photo: img });
-      syncToSheet({ action: "setPrice", id: obj.id, price: price });
 
-      notify('આઇટમ અને લખાણ સેવ થઈ ગયું!');
+      notify('આઇટમ Sheet અને સાઇટ પર સેવ થઈ ગઈ!');
     }
 
     function removeItem(id) {
@@ -1132,6 +1156,7 @@
       menuItems = menuItems.filter(x => x.id !== id);
       saveState();
       renderItems();
+      syncToSheet({ action: "deleteItem", id: id });
       notify('આઇટમ દૂર થઈ');
     }
 
